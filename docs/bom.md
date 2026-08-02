@@ -81,12 +81,15 @@ ballpark. Search terms matter more than any specific listing.
 | 5 | Buttons | `6x6x5 tactile switch through hole` | 1 pack | 1 | Two needed. Through-hole, easy joints. |
 | 6 | Wire | `30AWG silicone wire` | 1 set | 3 | Silicone insulation strips easily and stays flexible. Far nicer than Dupont for a tight enclosure. |
 | 7 | Jumpers | `female-female Dupont 10cm` | 1 pack | 2 | For breadboarding before committing. |
-| 8 | Inserts | `M2 heat set insert brass` | 1 pack | 3 | Melt into PETG with a soldering iron. Much better than screwing into plastic when you'll open it repeatedly. |
-| 9 | Screws | `M2 screw assortment` | 1 pack | 3 | 4–8 mm lengths. |
+| 8 | Inserts | `M2 heat set insert brass` | 1 pack | 3 | 6 needed (4 baseplate, 2 baffle). Melt into PETG with a soldering iron — far better than screwing into plastic when you'll open it repeatedly. |
+| 9 | Screws | `M2 screw assortment` | 1 pack | 3 | ~10 needed at 5–10 mm. |
+| 9b | Long screws | `M2 x 20mm` (or 25 mm) | 4 | 1 | **Easy to miss.** The lid, shell and baseplate are clamped by one screw through all three — that stack is ~22 mm, longer than most assortments carry. |
+| 9c | Nuts | `M2 nut` | 1 pack | 1 | ~6 needed for the adjustment slots, tilt pivot and arc clamp, where there's no material for an insert. |
+| 9d | Shoe clamp | `M3 x 10mm` + `M3 heat set insert` | 1 | 1 | The side screw that bears on the shoe rail. This, not the tongue fit, takes the load. |
 | 10 | Spare camera | `XIAO ESP32S3 Sense camera module OV2640` | 1 | 5 | See the focus risk below. Cheap insurance. |
 | 11 | FPC extension | `XIAO ESP32S3 Sense camera extension cable 24pin FPC` | 1 | 3 | Lets the camera sit in the tilting cradle with the XIAO in the shell. ~5 cm is plenty; longer degrades the pixel clock for no benefit. |
 
-**~$44 all in**, less if you have wire, screws and inserts already.
+**~$47 all in**, less if you have wire, screws and inserts already.
 
 ### Buy the Sense variant, not the plain board
 
