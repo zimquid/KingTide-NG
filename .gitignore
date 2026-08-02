@@ -1,0 +1,4 @@
+.pio/
+*.stl
+__pycache__/
+firmware/test/test_exposure
