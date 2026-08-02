@@ -46,13 +46,18 @@ Two consequences worth noting:
 
 ## Size budget
 
-Target envelope: **~45 W × 32 D × 22 H mm**. For scale, a Canonet body is
-~120 mm wide, so this reads as a small block rather than a flash unit. The
-battery is the dominant term — drop to a 401220 cell if it needs to shrink.
+Envelope: **46 W × 38 D × 21 H mm**. For scale, a Canonet body is ~120 mm
+wide, so this reads as a small block rather than a flash unit.
+
+Depth is set by the OLED — a 27 mm module needs its fixings inboard of the lid
+edge. Height is set by the XIAO stacked on the battery, which only fits
+because the camera moved out to the cradle on its FPC and took ~6 mm out of
+the stack.
 
 | Item | Footprint |
 |---|---|
-| XIAO ESP32S3 Sense (incl. camera stack) | 21 × 17.5 × 13 mm |
+| XIAO ESP32S3 + Sense boards, mated, camera detached | 21 × 17.5 × ~7 mm |
+| Camera module (in the cradle, on FPC) | ~21 × 12 × 6 mm |
 | 0.96" OLED module | 27 × 27 × 4 mm |
 | TSL2591 breakout | ~19 × 13 × 3 mm |
 | LiPo 502025 (~250 mAh) | 25 × 20 × 5 mm |
@@ -69,7 +74,7 @@ ballpark. Search terms matter more than any specific listing.
 
 | # | Part | Search term | Qty | ~$ | Notes |
 |---|---|---|---|---|---|
-| 1 | MCU + camera | `Seeed XIAO ESP32S3 Sense` | 1 | 15 | 21×17.5 mm. Camera on B2B connector — no camera soldering. USB-C charging built in, so no TP4056. Buy from the official Seeed store; clones vary. |
+| 1 | MCU + camera | `Seeed XIAO ESP32S3 **Sense**` | 1 | 15 | **Must be the Sense variant** — see the warning below. USB-C charging built in, so no TP4056. Buy from the official Seeed store; clones vary. |
 | 2 | Light sensor | `TSL2591 light sensor module` / `GY-2591` | 1 | 4 | I2C 0x29. 600M:1 dynamic range. Get one with headers pre-soldered. |
 | 3 | Display | `0.96 inch OLED I2C SSD1306 128x64 4pin` | 1 | 2 | 4 wires. Buy 2–3, they're cheap and easy to kill. |
 | 4 | Battery | `LiPo 502025 250mAh` (or `502030`, `401220`) | 1 | 3 | Must have protection circuit. Check the JST polarity against the XIAO pads — it is not standardised. |
@@ -79,8 +84,27 @@ ballpark. Search terms matter more than any specific listing.
 | 8 | Inserts | `M2 heat set insert brass` | 1 pack | 3 | Melt into PETG with a soldering iron. Much better than screwing into plastic when you'll open it repeatedly. |
 | 9 | Screws | `M2 screw assortment` | 1 pack | 3 | 4–8 mm lengths. |
 | 10 | Spare camera | `XIAO ESP32S3 Sense camera module OV2640` | 1 | 5 | See the focus risk below. Cheap insurance. |
+| 11 | FPC extension | `XIAO ESP32S3 Sense camera extension cable 24pin FPC` | 1 | 3 | Lets the camera sit in the tilting cradle with the XIAO in the shell. ~5 cm is plenty; longer degrades the pixel clock for no benefit. |
 
-**~$41 all in**, less if you have wire, screws and inserts already.
+**~$44 all in**, less if you have wire, screws and inserts already.
+
+### Buy the Sense variant, not the plain board
+
+Listings usually have a dropdown, and the two are easy to confuse:
+
+| Variant | ~$ | Camera? |
+|---|---|---|
+| XIAO ESP32S3 | 8 | **No** — no camera, no mic, no SD, and no camera connector |
+| **XIAO ESP32S3 Sense** | 15 | Yes — MCU board + Sense expansion board + camera, all in the box |
+| Sense expansion board only | 8 | For people who already own the MCU board |
+
+The camera, microphone and microSD live entirely on the Sense expansion
+board. The plain board cannot be upgraded without buying that expansion
+separately, so the $7 saving is a false economy here.
+
+Newer units ship an **OV3660** rather than the OV2640 many listings still
+show. It makes no difference for ring reading — don't be surprised if the
+silkscreen disagrees with the listing.
 
 ### Deliberately not buying
 

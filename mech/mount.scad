@@ -11,8 +11,8 @@
 //
 // PARTS
 //   base    baseplate + hot shoe foot
-//   cradle  tilting holder for the XIAO ESP32S3 Sense
-//   shell   electronics box (OLED on top, TSL2591 facing forward)
+//   cradle  tilting holder for the camera module alone
+//   shell   electronics box (XIAO, battery, OLED on top, TSL2591 forward)
 //   lid     shell cover
 //   baffle  snoot for the TSL2591
 //
@@ -42,14 +42,24 @@ pivot_r       = 14.0;   // arc radius; sets clamp leverage
 slide_travel  = 10.0;   // fore/aft slot in the baseplate
 
 /* [Electronics] */
-xiao_w = 21.0; xiao_l = 17.5; xiao_h = 13.0;   // Sense, incl. camera stack
+// The Sense's camera is on a detachable 24-pin FPC, not a rigid B2B
+// connector, so only the camera module rides in the tilting cradle. The XIAO
+// stack stays in the shell and its USB-C port stays fixed and accessible.
+// Mated height excludes the camera now that it lives in the cradle -- the
+// 13 mm figure often quoted for the Sense is the stack *with* the camera on.
+xiao_w = 21.0; xiao_l = 17.5; xiao_h = 7.0;    // MEASURE -- estimated
+cam_w  = 21.0; cam_l  = 12.0; cam_h  = 6.0;    // MEASURE -- estimated
+cam_lens_d = 8.0;
+fpc_w  = 13.0; fpc_t = 1.2;                    // 24-pin ribbon, plus slack
 oled_w = 27.0; oled_l = 27.0; oled_h = 4.0;
 oled_win_w = 22.0; oled_win_l = 12.0;          // active area only
 tsl_w  = 19.0; tsl_l  = 13.0;
 batt_w = 25.0; batt_l = 20.0; batt_h = 5.0;    // 502025 LiPo
 
 /* [Shell] */
-base_w = 46.0; base_d = 36.0; base_t = 3.0;
+// base_d is set by the OLED: a 27 mm module needs its fixings inboard of the
+// lid edge, which 36 mm did not allow.
+base_w = 46.0; base_d = 38.0; base_t = 3.0;
 shell_h = 16.0;
 wall = 2.0;
 fit = 0.3;      // print clearance on mating features
@@ -140,34 +150,40 @@ module base() {
 // cradle -- tilting XIAO Sense holder
 // ---------------------------------------------------------------------------
 
+// Holds the camera module alone. The FPC runs back to the XIAO in the shell,
+// so the cradle is about a third the volume of one sized for the whole stack
+// -- which matters, because it sits at the front where bulk shows most.
 module cradle() {
-    iw = xiao_w + 2 * fit;
-    il = xiao_l + 2 * fit;
+    iw = cam_w + 2 * fit;
+    il = cam_l + 2 * fit;
 
     difference() {
         union() {
-            // Box around the module, open at the front for the lens.
             difference() {
-                translate([0, 0, 0]) rrect(iw + 2 * wall, il + 2 * wall, xiao_h + wall, 2);
-                translate([0, 0, wall]) rrect(iw, il, xiao_h + wall, 1.5);
+                rrect(iw + 2 * wall, il + 2 * wall, cam_h + 2 * wall, 2);
+                // Pocket for the module, entered from the back.
+                translate([0, 0, wall]) rrect(iw, il, cam_h + wall + eps, 1.5);
                 // Lens aperture.
-                translate([0, -(il / 2 + wall) - eps, wall + xiao_h / 2])
-                    rotate([-90, 0, 0]) cylinder(d = 9, h = wall + 2 * eps);
-                // USB-C access, so it can be flashed without disassembly.
-                translate([0, (il / 2 + wall) - wall - eps, wall + 1.5])
-                    cube([10, wall + 2 * eps, 4], center = false);
-                // Wire exit for the six signals crossing the tilt joint.
-                translate([-iw / 2 + 2, il / 2, wall + 2])
-                    rotate([90, 0, 0]) cylinder(d = 5, h = wall + 2 * eps);
+                translate([0, -(il / 2 + wall) - eps, wall + cam_h / 2])
+                    rotate([-90, 0, 0])
+                        cylinder(d = cam_lens_d, h = wall + 2 * eps);
+                // FPC exit. Sized generously: the ribbon is stiff enough to
+                // push a light cradle off aim if it is pinched.
+                translate([0, il / 2 + wall - eps, wall + cam_h / 2])
+                    cube([fpc_w + 2, wall + 2 * eps, fpc_t + 1.5], center = true);
             }
             // Pivot bosses either side.
             for (x = [-1, 1])
-                translate([x * (iw / 2 + wall), 0, wall + xiao_h / 2])
+                translate([x * (iw / 2 + wall), 0, wall + cam_h / 2])
                     rotate([0, x * 90, 0]) cylinder(d = 9, h = 3);
         }
         // Pivot bore through both bosses.
-        translate([-(iw / 2 + wall + 4), 0, wall + xiao_h / 2])
+        translate([-(iw / 2 + wall + 4), 0, wall + cam_h / 2])
             rotate([0, 90, 0]) cylinder(d = m2_free, h = iw + 2 * wall + 8);
+        // Strain-relief tie slots behind the FPC exit.
+        for (x = [-1, 1])
+            translate([x * (fpc_w / 2 + 3), il / 2 + wall / 2, -eps])
+                cylinder(d = 2.2, h = cam_h + 2 * wall + 2 * eps, $fn = 16);
     }
 }
 
@@ -217,9 +233,14 @@ module shell() {
         for (x = [-1, 1])
             translate([x * 8, -(base_d - 8) / 2 + wall, shell_h / 2])
                 rotate([-90, 0, 0]) cylinder(d = m2_insert, h = 4);
-        // Wire pass-through to the cradle.
-        translate([-base_w / 2 + 6, -(base_d - 8) / 2 - eps, shell_h - 5])
-            rotate([-90, 0, 0]) cylinder(d = 5, h = wall + 2 * eps);
+        // FPC pass-through to the cradle. A slot, not a hole -- the ribbon is
+        // flat and must not be creased on its way out.
+        translate([0, -(base_d - 8) / 2 - eps, shell_h - 5])
+            cube([fpc_w + 2, wall + 2 * eps, fpc_t + 2], center = true);
+        // USB-C access. Fixed now that the XIAO no longer tilts, so the board
+        // can be flashed without touching the mount.
+        translate([base_w / 2 - wall - eps, 0, shell_h / 2 - 1.6])
+            cube([wall + 2 * eps, 10, 3.5], center = false);
         // Buttons on the rear face, where a thumb lands.
         for (x = [-1, 1])
             translate([x * 9, (base_d - 8) / 2 - wall - eps, shell_h / 2])
@@ -242,10 +263,10 @@ module lid() {
         // OLED window, top-facing. Looking down at the shoe is the natural
         // viewing angle, and it keeps the shell short enough that a 27 mm
         // module does not drive the overall height.
-        translate([0, 3, -eps]) rrect(oled_win_w, oled_win_l, wall + 2 + 2 * eps, 1);
-        // OLED module fixings.
+        translate([0, 0, -eps]) rrect(oled_win_w, oled_win_l, wall + 2 + 2 * eps, 1);
+        // OLED module fixings, on the usual 23 mm square pattern.
         for (x = [-1, 1], y = [-1, 1])
-            translate([x * 11.5, 3 + y * 11.5, -eps]) cylinder(d = m2_free, h = 4);
+            translate([x * 11.5, y * 11.5, -eps]) cylinder(d = m2_free, h = 4);
         for (x = [-1, 1], y = [-1, 1])
             translate([x * (base_w / 2 - 5), y * ((base_d - 8) / 2 - 5), -eps])
                 cylinder(d = m2_free, h = 4);
@@ -292,7 +313,7 @@ else {
     base();
     translate([0, 0, base_t + 2]) shell();
     translate([0, 0, base_t + shell_h + 4]) lid();
-    translate([0, -base_d / 2 + cam_forward, base_t + cam_rise])
+    translate([0, -base_d / 2 - cam_forward / 2, base_t + cam_rise])
         rotate([cam_tilt_nominal - 90, 0, 0]) cradle();
     translate([0, -base_d / 2 - 12, base_t + shell_h / 2]) rotate([-90, 0, 0]) baffle();
 }
@@ -300,3 +321,21 @@ else {
 echo(str("baffle length for ", baffle_accept, " deg acceptance: ", baffle_len, " mm"));
 echo(str("tilt adjustment range: ", tilt_min, " to ", tilt_max, " deg (nominal ",
          cam_tilt_nominal, ")"));
+
+// The shell now houses the XIAO stack and the battery, since only the camera
+// moved into the cradle. Check it actually fits rather than finding out after
+// a four-hour print.
+shell_iw = base_w - 2 * wall;
+shell_id = base_d - 8 - 2 * wall;
+shell_ih = shell_h - wall;
+echo(str("shell interior: ", shell_iw, " x ", shell_id, " x ", shell_ih, " mm"));
+// Side by side needs 49 mm of width and there is 42, so the XIAO sits on top
+// of the battery. That only fits because the camera moved to the cradle and
+// took 6 mm out of the stack height.
+assert(shell_iw >= max(xiao_w, batt_w) + 2 && shell_id >= max(xiao_l, batt_l) + 2,
+       "shell footprint too small for the XIAO stacked on the battery");
+assert(shell_ih >= xiao_h + batt_h + 1,
+       "shell too shallow to stack the XIAO on the battery");
+// The OLED's fixings must land inboard of the lid edge.
+assert(base_d - 8 >= 2 * (11.5 + m2_free / 2 + 1.5),
+       "lid too shallow for the OLED fixing pattern -- increase base_d");
